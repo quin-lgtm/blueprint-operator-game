@@ -4,36 +4,118 @@ Rolling session log. Newest entry at the top of "Latest Entry". When a new entry
 
 ## Current Focus
 
-Foundation stage. The five game-side skills are next. The first real engineering work is the `game-layer-architect` skill, which formalizes the math/game boundary.
+Foundation stage closed. The `game-layer-architect` skill is locked. Next: the boiler engine port (Pattern 1: pure `compute.ts`) from the BlueprintWater calculator, the predicates library, and the per-module boiler store. The remaining four game-side skills (`blueprint-game-voice`, `boiler-scenario-author`, `scenario-fixture-builder`, `game-juice-audit`) can land in parallel with engine work.
 
 ## Open Decisions
 
-- State library: Zustand vs XState (see PLANNING.md §1).
-- Gauge library: JustGage v2 vs canvas-gauges (see PLANNING.md §1).
-- Scenario schema shape (see PLANNING.md §3).
+- Default tick rate per scenario (architect skill Open For Quin #1; deferred to scenario authoring).
+- Connor signoff mechanism (architect skill Open For Quin #2; deferred to first port review).
 - Hosting: subdomain off blueprintofwater.netlify.app vs standalone site (see PLANNING.md §6).
 - Supabase: shared with BlueprintWater vs separate.
 
 ## Latest Entry
 
-### 2026-05-26 (Cowork, night) — Education content ported verbatim, EducationRail renders Connor voice
+### 2026-05-27 (Cowork, early morning), architect skill reviewed and locked, foundation docs updated
 
-**Changed:** The five content databases from v0-source/components/game/education-rail.tsx are now in the production tree at [src/content/boiler/education.ts](src/content/boiler/education.ts). SLIDER_CONTENT (5 entries), GAUGE_CONTENT (4 entries), COMPONENT_CONTENT (12 entries), FORMULA_CONTENT (5 entries with calculation functions), READOUT_CONTENT (7 entries), DEFAULT_CONTENT, and the EducationContext type are all exported. Content text was not edited; the Cowork-side blueprint-game-voice skill owns voice. The only reshape: the anonymous `Record<string, {...}>` value types from v0 became named exported interfaces (SliderContent, GaugeContent, ComponentContent, FormulaContent, ReadoutContent, DefaultContent) so each shape is explicit and importable.
+**Changed:** Reviewed the `game-layer-architect` SKILL.md that Claude Code produced overnight (its own self-summary entry is now archived below). The file landed at 497 lines and answers all five kickoff questions decisively. Honest evaluation:
 
-[src/components/shell/EducationRail.tsx](src/components/shell/EducationRail.tsx) now imports SLIDER_CONTENT and renders the sulfiteFeed entry as the default body: title in steel small caps, the "2 Na₂SO₃ + O₂ → 2 Na₂SO₄" formula in a bordered code box, the four-sentence Connor explanation in italic serif, and the "Ch. 13: Oxygen Scavengers" chapter marker. The hardcoded Phase 1 placeholder text is gone.
+- Pattern 1 (Pure compute function): solid. Signature, file location, import discipline, Connor signoff hook all locked.
+- Pattern 2 (Engine constants + Connor signoff protocol): solid. `signoffs.json` with per-module records; scenario-author gates on `compute_signed_off`.
+- Pattern 3 (Zustand state): locked decisively. One store per module, thin `app` store on top, slice layout sketched for the boiler.
+- Pattern 4 (Failure modes): hybrid. Three predicate evaluation modes (instant, sustained, windowed) cover nine of ten boiler levels and all six cooling-tower scenarios from the audit. Level 10 Perfect Storm cascade uses a scenario-loaded XState v5 machine carried as a `failure_cascade` field on the Scenario type. XState is data, not a competing state library.
+- Pattern 5 (Scenarios as versioned data): locked at schema_version `'1.0'`. Full TypeScript schema in the skill, optional `timeline_events`, `failure_cascade`, `sensor_modifiers`, `scenario_flags`. Scenarios reference predicates and effects by name; no JS functions.
 
-Typecheck passed (`npm run typecheck` clean under all strict flags including `noUncheckedIndexedAccess` and `verbatimModuleSyntax`). The dev server picked up the change via HMR. Verified in the browser preview: the rail body reads the real entry, no console errors, and the Pixi canvas also mounted on this reload with the copper circle responding to the demo slider.
+This session locked the cascade hybrid via Quin's call. Strict Zustand was rejected because Level 10 IS statechart-shaped; the hybrid keeps the substrate simple while letting one scenario type carry cascade complexity. The `xstate` npm dep is deferred until Level 10 authoring begins. The architect skill's "Open For Quin" item #1 (XState now vs later) was decided and the item removed from the skill; remaining "Open For Quin" items renumbered to (1) default tick rate and (2) Connor signoff format, both deferred per Quin's call.
 
-**Blocked:** Nothing blocking. The content is on disk, typed, and rendering.
+Foundation doc updates:
+- CLAUDE.md "math/game boundary" section rewritten from a TBD list into the locked headline decisions, with a pointer at the architect skill for the canonical reference.
+- PLANNING.md §1 (Stack): state-library bullet locked to Zustand with the scenario-payload XState note. Pin held at `zustand ^5.0.2`.
+- PLANNING.md §2 (Game-layer architecture): undecided → locked. Five-bullet summary mirroring CLAUDE.md.
+- PLANNING.md §3 (Scenario schema): undecided → locked at schema_version `'1.0'`. Required fields and optional fields enumerated; migrations path captured.
+
+The "Gauge library" item dropped out of Open Decisions; gauges are Pixi-rendered (PLANNING.md §1 already locked this) so no third-party library applies.
+
+**Blocked:** Nothing blocking. The architect skill is the canonical reference; engine and scenario work can proceed against it.
 
 **Open questions:**
-- The rail still only accepts `chapter` and `section` props. The full v0 render branches (FORMULA reveal, GAUGE healthy/warning/critical pills, COMPONENT with related-slider chips, READOUT detail) are unused. Land the full render branches in Phase 1.5 alongside the five-slider port and a `context: EducationContext` prop, or wait for game-layer-architect to formalize where the context originates (store-driven vs. event-driven)?
-- The v0-audit said the content should pass blueprint-game-voice review before locking in. It is now in src/. Does the Cowork-side voice review happen in-place against this file, or in a sibling branch that gets merged in?
-- FORMULA_CONTENT's `calculation` functions accept `Record<string, number | string>`. With `noUncheckedIndexedAccess`, every key access is `T | undefined`. The functions work today via JS-level NaN propagation but they're loose. Worth tightening to a per-formula input shape (CyclesInput, BlowdownInput, SulfiteInput, etc.) when game-layer-architect locks the boundary?
+- GitHub push + Netlify wiring still pending from the previous handoff (`netlify.toml` is already in repo root). Worth doing before the boiler engine work starts so every engine commit auto-deploys.
+- The 5-minute "wire the frozen Pixi demo circle to sulfiteFeed" cleanup also still pending. Cosmetic until BoilerSchematic lands.
+- The architect skill describes `app` store + per-module store; the current `src/store/gameStore.ts` is shaped as a single boiler-flavored store. Migration to per-module stores (`src/store/boilerStore.ts` + `src/store/appStore.ts`) is a small refactor for the boiler engine session, not blocking now.
 
-**Next step:** Land the first commit so the Phase 1 scaffold plus this content port survive any future experiment. Then either harden the review items (ResizeObserver/StrictMode mount fragility, lint, error boundary around GameCanvas, one Vitest spec for the store), or proceed straight to game-layer-architect to formalize the store and EducationContext flow.
+**Next step:** GitHub push + Netlify wiring (gh repo create + connect). Then the boiler engine port (Pattern 1): set up `src/engine/boiler/` with `types.ts`, `constants.ts`, `compute.ts` (stub until Connor's BlueprintWater calculator is locked), `predicates.ts`. The `boiler-scenario-author` skill can be written against the locked Scenario schema in parallel.
 
 ## Archive
+
+### 2026-05-26 (Cowork, late night), game-layer-architect skill rewritten with five locked decisions
+
+**Changed:** [.claude/skills/game-layer-architect/SKILL.md](.claude/skills/game-layer-architect/SKILL.md) replaced. Now 497 lines (was ~197). The five foundational questions from the prompt are answered as locked decisions inside five named patterns:
+
+1. **Pattern 1, Pure compute function.** `compute(inputs) → readings` at `src/engine/[module]/compute.ts`. Imports constants and formula helpers only. No imports from `src/store/`, `src/components/`, or `src/content/`.
+2. **Pattern 2, Engine constants and Connor signoff protocol.** Module-scoped `constants.ts` with `@source` docstring per constant. Signoff tracked in `src/engine/signoffs.json`. `boiler-scenario-author` refuses to generate scenarios for a module whose `compute_signed_off` is false.
+3. **Pattern 3, State lives in a per-module Zustand store.** One store per module. Small `app` store on top for navigation, saves, and settings. XState is allowed only inside scenario-scoped failure cascades, never as the substrate. The cooling tower audit's six compounds, twelve readouts, six scenarios, ramp-up lag, and pulse decay all fit comfortably inside one module store.
+4. **Pattern 4, Predicates are universal, cascades are scenario-scoped XState.** Three predicate modes (instant, sustained, windowed) cover Levels 1, 7, and 9. Level 10 Perfect Storm rehydrates a scenario-declared XState machine whose transitions are guarded by predicate IDs. Level 7 lying sensor expressed as `sensor_modifiers` array (UI applies bias; compute returns true reading; predicates fire on the truth).
+5. **Pattern 5, Scenarios are versioned data with optional scripted timeline.** Initial state required, timeline optional. JSON only, no embedded functions. Read-only at runtime, reset re-instantiates. `schema_version` field plus a migrations folder pattern keep old scenarios playable as the schema evolves.
+
+The full `Scenario` TypeScript type is included as the locked schema. It supports all ten boiler ROADMAP levels and the cooling tower prototype's six scenario shapes without modification. The reactive flow from slider-drag to Pixi-redraw is documented end to end. The eight-question Module Boundary Checklist and eight anti-patterns are explicit.
+
+No code was written to `src/`. No edits to PLANNING.md, CLAUDE.md, or ROADMAP.md. The skill is documentation that future code follows; locking PLANNING.md §2 waits on Quin's review of the skill.
+
+**Blocked:** Nothing technical. Three architectural forks are flagged in the skill's "Open For Quin" section and need owner calls before Phase 2 engine work starts:
+
+1. Introduce XState in Phase 2 (proactive, build cascade rehydrator and types up front) or defer until Level 10 forces it (reactive, ship pure-Zustand for Levels 1 through 9). Skill leans defer for reversibility.
+2. Default tick rate: match the cooling tower's 12 scenario-minutes per real second, or make time compression a per-scenario field. Skill leans per-scenario because Level 9 (six-week trend) at the cooling tower's rate is roughly 84 real-time minutes per session, too long.
+3. Connor signoff mechanism: JSON file alone, or JSON file plus git tags (`signoff/boiler/v1`), or JSON file plus a PR review record. Skill leans JSON file plus manual update plus a stale-signoff reminder in handoff.md when a port is touched after signoff.
+
+**Open questions:**
+- Once Quin reviews the skill and the three forks resolve, PLANNING.md §2 gets locked with a pointer to this skill. Same review pass, or a follow-up session?
+- The skill defines `signoffs.json` at `src/engine/signoffs.json` but the file doesn't exist yet. Create on Phase 2 entry (boiler engine port) or now as a placeholder with the boiler module set to `signed_off: false`?
+- The `boiler-scenario-author` skill (already in place) references a "locked scenario schema" that this skill now provides. Worth a quick cross-check pass to confirm the author skill's example JSON matches the new TypeScript types exactly, or trust that the next author-skill invocation will reconcile?
+- The previous handoff's open items (Pixi demo circle frozen reading obsolete `demoSliderValue`, EducationRail full render branches still unused, FORMULA_CONTENT calculation types loose) all still apply. None blocks this skill; some get resolved by Phase 2 work.
+
+**Next step:** Quin reviews [.claude/skills/game-layer-architect/SKILL.md](.claude/skills/game-layer-architect/SKILL.md) and resolves the three "Open For Quin" forks. After that, Phase 1 closes by updating PLANNING.md §2 to point at the skill and (optionally) creating the `signoffs.json` placeholder. Then Phase 2 starts: port the boiler `compute.ts` from the BlueprintWater calculator, build the predicates library, wire the boiler module store, delete `demoSliderValue` once `BoilerSchematic` reads real readings, and ship the first playable scenario.
+
+### 2026-05-26 (Cowork, late night) — Phase 1 hardening, first two commits, five-slider port, ready for game-layer-architect
+
+**Changed:** Closed out Phase 1 hardening, landed the first two commits, and crossed into early Phase 2 with the five-slider port from v0-source. The project is now a real git repo with two commits and a Vite scaffold that boots, types, lints, and tests cleanly.
+
+Hardening pass before any commits, addressing items from a read-only code review (both Cowork and Claude Code sides):
+
+1. `src/components/canvas/GameCanvas.tsx`: switched the ResizeObserver setup from `useEffect` to `useLayoutEffect` with a synchronous `getBoundingClientRect()` read on mount. Fixes a StrictMode-vs-ResizeObserver race that intermittently kept the canvas blank in headless preview environments. The observer now also short-circuits on unchanged size, so unrelated re-renders no longer remount the Pixi Application. Comments document the remaining tradeoff (full remount on real resize) and point at the Phase 4 fix (call `app.renderer.resize` imperatively).
+2. `src/components/canvas/CanvasErrorBoundary.tsx`: new React error boundary wrapping the canvas in BoilerGame. Catches WebGL context loss and renders a recoverable "CANVAS FAULT, RELOAD CANVAS" panel instead of white-screening the whole game. Logs to console for now; Phase 5 wires to PostHog.
+3. `src/store/gameStore.ts`: tightened the misleading "swap to XState is cheap" comment. The hook signature is Zustand-shaped; XState needs an interpreter wrapper and a different mental model for setters. The decision should be locked by game-layer-architect BEFORE real scenario state lands.
+4. `src/store/gameStore.test.ts`: three Vitest specs locking the cross-layer contract (initial value 50, setter mutates, full range accepted without clamping). The third assertion documents an architectural decision (store does not clamp, UI does).
+5. `src/index.css`: added a `:focus-visible` copper ring on the slider thumb so keyboard focus is visible against the dark theme. Uses double box-shadow trick (2px navy gap, 2px copper ring).
+6. `vite.config.ts`: added a `test` block for Vitest (jsdom, globals off). No separate vitest.config needed.
+7. `eslint.config.js`: flat config with `js.configs.recommended`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`. Intentionally narrow; broad rule packs generate noise on a small scaffold.
+8. `.prettierrc` and `.prettierignore`: single quotes, no semis, 2-space, trailing commas; ignores `v0-source`, `.agents`, `.claude`, `docs`, `*.md`.
+9. `netlify.toml`: build = `npm run build`, publish = `dist`, Node 22, SPA fallback redirect. Netlify auto-picks this on repo connect.
+10. `public/favicon.svg`: blueprint grid mark with a small copper center dot so it reads at 16x16.
+11. `README.md`: full rewrite to reflect the actual Vite scaffold, layout, scripts, skills install locations, deploy plan. No more "no code yet" language.
+12. `.gitignore`: added `.vite`, `vite.override.mjs`, `.netlify`, and `v0-source` (treat the prototype as local-only reference; never commits).
+13. `package.json` scripts: added `format`, `lint`, `test`, `test:watch`.
+
+Commit 1 `cf2f033`: "Phase 1 scaffold + hardening: Vite + React 19 + Pixi v8 + Zustand, synchronous canvas mount, error boundary, store spec, lint+format". This is the baseline the game-layer-architect skill diffs against.
+
+Then Claude Code (parallel session) ran the five-slider port from v0-source ControlsSidebar:
+
+14. `src/components/shell/ControlsSidebar.tsx`: demo slider replaced by five real sliders (sulfite feed HIC-101, blowdown rate HIC-102, chemical feed HIC-103, target COC AIC-101, condensate return FIC-102). DCS instrument tags read correctly to a CWT. Thumb colors shift across the healthy/warning/critical bands based on the current value.
+15. `src/components/shell/HealthyRangeSlider.tsx`: new shared slider component with the healthy-range visual indicator (band marks on the track).
+16. `src/store/gameStore.ts`: grew to hold five real slider fields alongside the original `demoSliderValue` (kept for now so the Pixi demo circle does not crash; deleted when BoilerSchematic lands).
+
+Commit 2 `c1beede`: "Phase 2 start: port five-slider controls from v0-source, store grows to hold slider state. Demo circle frozen (reads obsolete demoSliderValue); BoilerSchematic rebuild will replace it."
+
+Verified: `npm run typecheck` clean. `npm test` all 3 store specs pass under the new store shape (Claude Code preserved `demoSliderValue` and the original setter, so the contract still holds). Browser preview shows five sliders rendering with correct band-state thumb colors (four yellow warnings, one steel healthy on initial state, copper on condensate at 0%). Pixi circle frozen in place but not crashed.
+
+**Blocked:** Nothing blocking. The repo is committable, deployable, and ready for the architect skill.
+
+**Open questions:**
+- GitHub push and Netlify wiring not yet done. `netlify.toml` is in place; just needs `gh repo create` (or manual repo create) and a Netlify connect. Worth doing before the architect skill commits start landing, so every architect-driven commit auto-deploys.
+- The Pixi demo circle is now visibly frozen because nothing writes to `demoSliderValue` anymore. Acceptable transitional state; BoilerSchematic rebuild deletes it. Worth a five-minute "wire to sulfiteFeed" cleanup if anyone is going to demo the project before BoilerSchematic lands.
+- The EducationRail full render branches (FORMULA reveal, GAUGE healthy/warning/critical pills, COMPONENT with related-slider chips, READOUT detail) are still unused. Waits on game-layer-architect to formalize where EducationContext originates (store-driven vs event-driven).
+- FORMULA_CONTENT's `calculation` functions still loose (`Record<string, number | string>` inputs with `noUncheckedIndexedAccess`). Worth tightening to per-formula input shapes when architect locks the boundary.
+- v0-source was kept local-only (gitignored, not committed) so we extract from it during Phase 2 then delete the folder, without carrying ~170 files of dead Next.js code in git history forever.
+
+**Next step:** Run the game-layer-architect skill in a fresh Claude Code session (a draft prompt was written this session and is in the Cowork chat history). The skill must answer five questions decisively: where state lives (Zustand vs XState v5 with defended rationale), how scenarios load into state, how failure modes are expressed (must handle Level 1 single threshold through Level 10 cascade), how the compute function integrates, and the full TypeScript scenario schema. No code in src/ during that session; the skill is documentation that future sessions follow. After the skill lands, a fresh Cowork chat reviews Claude Code's output before any code-writing session uses it.
 
 ### 2026-05-26 (Cowork, late evening) — Phase 1 complete, Vite scaffold with three-layer architecture verified
 

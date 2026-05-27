@@ -4,14 +4,16 @@ Project-specific rules for Claude when working in this folder. Read [README.md](
 
 ## The math/game boundary (the most important rule)
 
-Calculator math lives in the sibling BlueprintWater project. Game state, scenarios, scoring, failure modes, and presentation live here. Decisions:
+Calculator math lives in the sibling BlueprintWater project. Game state, scenarios, scoring, failure modes, and presentation live here. The `game-layer-architect` skill at [.claude/skills/game-layer-architect/SKILL.md](.claude/skills/game-layer-architect/SKILL.md) is the canonical reference. Headline decisions, all locked:
 
-- Where game state lives (Zustand vs XState vs hybrid): TBD, see [PLANNING.md](PLANNING.md).
-- How sliders emit events vs. directly mutating state: TBD.
-- How gauges subscribe to derived state: TBD.
-- How failure modes get expressed (statechart, predicate functions, both): TBD.
+- Game state: Zustand, one store per module, plus a thin `app` store for cross-module concerns.
+- Compute function: pure, lives at `src/engine/{module}/compute.ts`, ported from the BlueprintWater calculator, never imports from `src/store/` or `src/components/`.
+- Sliders: `setSlider` synchronously calls `compute(buildInputs(state))` and writes readings to the store. UI never calls compute.
+- Failure modes: pure predicates `(readings) → boolean`, three evaluation modes (instant, sustained, windowed). Live at `src/engine/{module}/predicates.ts`.
+- Cascade failures (Level 10 Perfect Storm only): scenario-loaded XState v5 machine carried as a `failure_cascade` field on the Scenario type. Zustand stays the module substrate; XState is a scenario data payload, not a competing state library. The `xstate` npm dep enters when Level 10 is being authored, not before.
+- Scenarios: versioned JSON with the full TypeScript schema in the architect skill. No JavaScript functions in scenario files; predicates and effects referenced by name.
 
-Until the `game-layer-architect` skill is written, keep anything ambiguous on the math side. The math side is reversible. Game-shaped logic baked into the calculator JSX is not.
+Anything ambiguous defaults to the game side. The math side is reversible. Game-shaped logic baked into the calculator JSX is not.
 
 ## Voice
 

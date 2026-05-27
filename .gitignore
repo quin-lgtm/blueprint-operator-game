@@ -44,3 +44,6 @@ vite.override.mjs
 
 # V0 prototype reference, extracted in Phase 2 then deleted
 v0-source
+
+# Cowork session permission-probe artifacts (Cowork cannot delete files in .claude/; this stays until manual cleanup)
+.write-test

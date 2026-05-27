@@ -8,7 +8,7 @@ Status: locked for core rendering and build tooling. Remaining TBDs noted below.
 
 Locked: React 19 + TypeScript + Vite + Tailwind v4 + Pixi v8 + @pixi/react v8 (graduated from beta) + GSAP + Howler.js + ZzFX. Supersedes the vanilla HTML/JS default from the research deep-dive.
 
-- State library: Zustand for Phase 1 scaffold, behind a clean store boundary so XState v5 can swap in if the `game-layer-architect` skill determines statecharts are the better fit for "scaling, fouling, trip" failure chains. The Phase 1 commit pins `zustand ^5.0.2`. See research §3.
+- State library: Zustand, locked by the `game-layer-architect` skill. One store per module, thin `app` store for cross-module concerns. XState v5 enters only as a scenario data payload for cascade-shaped failures (Level 10 Perfect Storm); never as the module substrate. The `xstate` dep is deferred until Level 10 authoring. The Phase 1 commit pins `zustand ^5.0.2`. See research §3 and `.claude/skills/game-layer-architect/SKILL.md`.
 - Gauge library: resolved by Pixi-primary rendering. Canvas-based gauges rendered in Pixi; no third-party gauge library needed. See §8.
 - Tween/juice: GSAP (locked). See research §3.
 - Sound: Howler.js for ambient + alarms, ZzFX for procedural beeps/clicks (both locked). See research §4.
@@ -18,27 +18,25 @@ Locked: React 19 + TypeScript + Vite + Tailwind v4 + Pixi v8 + @pixi/react v8 (g
 
 ## 2. Game-layer architecture
 
-Status: undecided. The `game-layer-architect` skill formalizes this.
+Status: locked. The `game-layer-architect` skill at [.claude/skills/game-layer-architect/SKILL.md](.claude/skills/game-layer-architect/SKILL.md) is the canonical reference.
 
-Open questions:
+Locked answers:
 
-- Where exactly does state live? Single store, multiple stores keyed by module, statechart per module?
-- How do sliders emit events? Direct setState, action creators, statechart events?
-- How do gauges subscribe to derived state? Selectors, signals, observable pattern?
-- How are failure modes expressed? Pure predicate functions over state, statechart states with guards, both?
-- How does scenario JSON load into state? Initial conditions only, or full scripted timeline?
+- State lives in one Zustand store per module, plus a thin `app` store for cross-module concerns (navigation, save state, settings).
+- Sliders emit events by calling the store's `setSlider(id, value)` action. The action synchronously runs `compute(buildInputs(state))`, writes readings to the store, and evaluates fail conditions. UI never calls compute directly.
+- Gauges subscribe to readings via Zustand selectors (`useStore((s) => s.readings.pressure_psig)`), both in React DOM and inside Pixi via `@pixi/react`.
+- Failure modes are pure predicates `(readings) → boolean` registered by name in `src/engine/{module}/predicates.ts`. Three evaluation modes (instant, sustained, windowed) cover every level for the boiler ROADMAP and the cooling tower audit. Cascade-shaped failures (Level 10 Perfect Storm) use a scenario-loaded XState v5 machine declared in the scenario JSON as `failure_cascade`.
+- Scenarios load via `loadScenario(s)` which copies the static fields plus instantiates a separate `runtime` slice for timeline-event flags, score, cascade machine state, and the ring buffer of recent readings. Scenarios may declare optional `timeline_events` for scripted timeline triggers; most levels are initial-state-only.
 
 ## 3. Scenario schema
 
-Status: undecided.
+Status: locked at schema_version `'1.0'` in the `game-layer-architect` skill. The full TypeScript interface lives at [.claude/skills/game-layer-architect/SKILL.md](.claude/skills/game-layer-architect/SKILL.md) "The Scenario Schema (TypeScript)". The boiler-scenario-author skill generates JSON conforming to that type; scenario-fixture-builder validates against it.
 
-The schema is the contract between this project and BlueprintWater's `verify-calculator-math` fixtures. It needs to be locked before `boiler-scenario-author` and `scenario-fixture-builder` are written.
+Required fields: `schema_version`, `id`, `module`, `chapter`, `level_slot`, `title`, `year`, `month`, `facility`, `initial_state`, `objective.primary`, `fail_conditions`, `player_controls`, `locked_controls`, `scoring`, `narrative_beats`, `chapter_callout`, `service_report_options`.
 
-Open questions:
+Optional fields: `objective.secondary`, `timeline_events`, `failure_cascade`, `sensor_modifiers`, `scenario_flags`. Scenarios that don't need scripted timelines or cascade machines omit those fields entirely.
 
-- Required fields: initial state, allowed actions, win conditions, fail conditions, scoring rubric.
-- Optional fields: time pressure, hint reveal triggers, narrative beats.
-- Versioning: how schema changes propagate to existing scenarios without breaking fixtures.
+Schema versioning: migrations from `1.0` to `1.1` (etc.) live at `src/engine/scenario-migrations/` and run at load time. The engine refuses to load scenarios with unknown schema versions.
 
 ## 4. Juice budget
 
