@@ -18,7 +18,7 @@ interface State {
  * @pixi/react re-init the Application and re-acquire the GL context.
  */
 export class CanvasErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, message: '' }
+  override state: State = { hasError: false, message: '' }
 
   static getDerivedStateFromError(error: Error): State {
     return {
@@ -27,7 +27,7 @@ export class CanvasErrorBoundary extends Component<Props, State> {
     }
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     // Phase 1: console only. Phase 5 (observability) wires this to PostHog
     // so we can see GL context loss rates in the field.
     console.error('[CanvasErrorBoundary]', error)
@@ -37,7 +37,7 @@ export class CanvasErrorBoundary extends Component<Props, State> {
     this.setState({ hasError: false, message: '' })
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="w-full h-full flex items-center justify-center bg-dark-surface border border-red-fault/40">
