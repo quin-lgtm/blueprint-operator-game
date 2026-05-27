@@ -1,5 +1,7 @@
 # Blueprint Operator Game
 
+Live at https://blueprint-operator-game.netlify.app (Phase 1 scaffold; the playable boiler module lands in Phase 2).
+
 The playable game layer for the BlueprintWater field calculators. Players take over industrial plants in broken states and use real chemistry sliders to recover the system without crossing failure thresholds. Water treatment as a game.
 
 Starting module: boiler (Chapter 13 of The Blueprint of Water). Future modules: cooling tower (Chapter 12), water softener (Chapter 8), and any other system the textbook teaches, each as its own playable module.
