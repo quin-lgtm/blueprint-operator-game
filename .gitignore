@@ -41,3 +41,6 @@ vite.override.mjs
 
 # TypeScript
 *.tsbuildinfo
+
+# V0 prototype reference, extracted in Phase 2 then deleted
+v0-source
