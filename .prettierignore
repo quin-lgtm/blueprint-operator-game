@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+v0-source
+.agents
+.claude
+docs
+*.md
+package-lock.json

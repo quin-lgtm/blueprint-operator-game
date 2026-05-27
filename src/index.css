@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0e1a2b;
+  --color-dark-surface: #0b1523;
+  --color-steel: #6ba4d9;
+  --color-dim: #4a7ba8;
+  --color-cream: #f5f1e8;
+  --color-copper: #c87533;
+  --color-green-band: #5ba88a;
+  --color-yellow-band: #d4a84b;
+  --color-red-fault: #c85533;
+
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--color-navy);
+  color: var(--color-cream);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility bp-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+@utility bp-numeral {
+  font-family: var(--font-serif);
+  font-weight: 300;
+}
+
+@utility bp-grid-bg {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-dim) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-dim) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+
+input[type='range'].bp-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  outline: none;
+}
+
+input[type='range'].bp-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 0 0 4px var(--color-copper);
+}
+
+input[type='range'].bp-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 0 0 4px var(--color-copper);
+}
+
+input[type='range'].bp-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  background-color: var(--color-dark-surface);
+  border: 1px solid var(--color-dim);
+  border-radius: 2px;
+}
+
+input[type='range'].bp-slider::-moz-range-track {
+  height: 6px;
+  background-color: var(--color-dark-surface);
+  border: 1px solid var(--color-dim);
+  border-radius: 2px;
+}
+
+input[type='range'].bp-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background-color: var(--color-copper);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+input[type='range'].bp-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-copper);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}

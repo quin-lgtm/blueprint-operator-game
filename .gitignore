@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules
+dist
+dist-ssr
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Editor and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Vite
+*.local
+.vite
+
+# Override config used only inside the sandbox for verification.
+# The real config is vite.config.ts; this file should never be committed.
+vite.override.mjs
+
+# Netlify local CLI state (if you ever run `netlify dev`)
+.netlify
+
+# TypeScript
+*.tsbuildinfo
