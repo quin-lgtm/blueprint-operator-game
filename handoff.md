@@ -4,16 +4,49 @@ Rolling session log. Newest entry at the top of "Latest Entry". When a new entry
 
 ## Current Focus
 
-Foundation stage closed. The `game-layer-architect` skill is locked. Next: the boiler engine port (Pattern 1: pure `compute.ts`) from the BlueprintWater calculator, the predicates library, and the per-module boiler store. The remaining four game-side skills (`blueprint-game-voice`, `boiler-scenario-author`, `scenario-fixture-builder`, `game-juice-audit`) can land in parallel with engine work.
+Foundation stage closed. The `game-layer-architect` skill is locked. Repo is on GitHub (public) and auto-deploys to Netlify on push. Next: the boiler engine port (Pattern 1: pure `compute.ts`) from the BlueprintWater calculator, the predicates library, and the per-module boiler store. The remaining four game-side skills (`blueprint-game-voice`, `boiler-scenario-author`, `scenario-fixture-builder`, `game-juice-audit`) can land in parallel with engine work.
 
 ## Open Decisions
 
 - Default tick rate per scenario (architect skill Open For Quin #1; deferred to scenario authoring).
 - Connor signoff mechanism (architect skill Open For Quin #2; deferred to first port review).
-- Hosting: subdomain off blueprintofwater.netlify.app vs standalone site (see PLANNING.md §6).
 - Supabase: shared with BlueprintWater vs separate.
 
 ## Latest Entry
+
+### 2026-05-27 (Cowork, late night), GitHub + Netlify wiring, build hardening, site live
+
+**Changed:** Repo and deploy pipeline shipped. The site is now live at https://blueprint-operator-game.netlify.app and every push to `main` auto-deploys.
+
+Build hardening before push: `npm run build` (`tsc -b && vite build`) was failing with three `TS4114` errors in `src/components/canvas/CanvasErrorBoundary.tsx` (class members missing the `override` modifier under `noImplicitOverride`). The Phase 1 hardening session had verified `npm run typecheck` but not the full build, so this had been latent since `cf2f033`. Fixed by adding `override` to `state`, `componentDidCatch`, and `render`. Build now passes locally (1.26s, 583KB main bundle; Pixi v8 is the chunk-size warning, defer the manualChunks split until bundle weight actually matters).
+
+GitHub:
+- `gh repo create quin-lgtm/blueprint-operator-game --private --source=. --remote=origin --push` created the repo and pushed three commits.
+- Flipped to public via `gh repo edit ... --visibility public --accept-visibility-change-consequences`. Reasoning: no secrets in the repo, the architect skill and math/game boundary writeup are genuinely good portfolio artifacts, and going public lowers the activation energy for any future CWT or water treatment person who finds the project.
+- Override fix landed as a follow-up commit before Netlify wiring.
+
+Netlify:
+- Connected via Web Dashboard (Add new site → Import from Git → quin-lgtm/blueprint-operator-game). `netlify.toml` auto-detected; build command, publish dir, Node 22 all picked up correctly.
+- Site name set to `blueprint-operator-game` at create time, so the URL is the clean `https://blueprint-operator-game.netlify.app` without any random-word suffix.
+- Team: Tasting Room (Casa Rondeña team). Not the ideal home for portfolio projects; revisit later to move to a personal team alongside BlueprintWater.
+- First deploy: Node 22.22.3 pulled fresh, 265 packages installed in 4s, build finished, 14 files uploaded to dist, site live in ~70s end-to-end. No warnings.
+- Auto-deploy hook verified by pushing a README change (`3e1d5bf`, "Add live URL to README..."). New deploy triggered automatically; the webhook is alive.
+
+Foundation doc touch: README.md now has a "Live at" line directly under the h1 pointing at the Netlify URL.
+
+**Hosting decision resolved:** The "subdomain off blueprintofwater.netlify.app vs standalone site" question is now answered. Went standalone at `blueprint-operator-game.netlify.app`. Cleaner separation between the calculator project and the game project; matches the math/game boundary at the hosting layer. Custom domain (something like `game.blueprintofwater.com`) is a future decision when the game starts driving real traffic.
+
+**Blocked:** Nothing blocking.
+
+**Open questions:**
+- Netlify team is "Tasting Room." Move to personal team to keep portfolio sites consolidated, or leave for now since it works either way? Two-click change in Netlify settings when convenient.
+- Bundle size warning (583KB main chunk; Pixi runtime is the bulk). `manualChunks` to split Pixi out is a 10-minute Vite config addition. Not blocking; the gzipped main is 182KB, well within usable. Worth doing before the second module ships, not now.
+- The 5-minute "wire the frozen Pixi demo circle to sulfiteFeed" cleanup is still pending from the previous handoff. Cosmetic until BoilerSchematic lands.
+- The architect skill describes `app` store + per-module store; the current `src/store/gameStore.ts` is shaped as a single boiler-flavored store. Migration to per-module stores (`src/store/boilerStore.ts` + `src/store/appStore.ts`) is a small refactor for the boiler engine session, not blocking now.
+
+**Next step:** Boiler engine port (Pattern 1). Set up `src/engine/boiler/` with `types.ts`, `constants.ts`, `predicates.ts`, and a `compute.ts` stub (real math waits on Connor's BlueprintWater calculator review). The `boiler-scenario-author` skill can be written against the locked Scenario schema in parallel.
+
+## Archive
 
 ### 2026-05-27 (Cowork, early morning), architect skill reviewed and locked, foundation docs updated
 
